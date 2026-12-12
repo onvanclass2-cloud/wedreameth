@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { NewsEventSubmenu } from './Navbar';
+import { NavView } from '../types/navigation';
 
 type PolicyModalType = 'privacy' | 'terms' | null;
 
 interface FooterProps {
-  onSelectNewsCategory?: (category: NewsEventSubmenu) => void;
+  onNavigate: (view: NavView, submenuId?: string | null) => void;
 }
 
-export function Footer({ onSelectNewsCategory }: FooterProps) {
+export function Footer({ onNavigate }: FooterProps) {
   const [policyModal, setPolicyModal] = useState<PolicyModalType>(null);
 
   return (
@@ -18,7 +18,8 @@ export function Footer({ onSelectNewsCategory }: FooterProps) {
           <div className="lg:col-span-4 space-y-3">
             <div className="text-lg font-bold tracking-tight whitespace-nowrap">
               <span className="text-white">We</span>
-              <span className="text-[#E2B75B]">Dream Consultancy</span>
+              <span className="text-[#E2B75B]">Dream</span>{' '}
+              <span className="text-white">Consultancy</span>
             </div>
             <p className="text-sm text-white/80 max-w-sm leading-relaxed">
               Corporate human capital consultancy and retained executive search firm partnering with
@@ -55,55 +56,63 @@ export function Footer({ onSelectNewsCategory }: FooterProps) {
 
           <div id="site-map" className="scroll-mt-24 lg:col-span-8">
             <div className="text-xs font-semibold text-[#E2B75B] mb-4">Site Map</div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-6 text-sm text-white/85">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-sm text-white/85">
               <div className="space-y-2.5">
                 <div className="text-xs font-semibold text-white">Firm</div>
                 <ul className="space-y-2">
                   <li>
-                    <a href="#top" className="hover:text-[#E2B75B] transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('home', null)}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
+                    >
                       Home
-                    </a>
+                    </button>
                   </li>
                   <li>
-                    <a href="#about-us" className="hover:text-[#E2B75B] transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('about-us', null)}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
+                    >
                       About Us
-                    </a>
+                    </button>
                   </li>
                   <li>
-                    <a href="#leadership" className="hover:text-[#E2B75B] transition-colors">
-                      Leadership
-                    </a>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('volunteering-internships', null)}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
+                    >
+                      Volunteering &amp; Internships
+                    </button>
                   </li>
                   <li>
-                    <a href="#news-events" className="hover:text-[#E2B75B] transition-colors">
-                      News &amp; Events
-                    </a>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="space-y-2.5">
-                <div className="text-xs font-semibold text-white">Core Values</div>
-                <ul className="space-y-2">
-                  <li>
-                    <a href="#core-values" className="hover:text-[#E2B75B] transition-colors">
-                      Core Values
-                    </a>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('volunteering-internships', 'apply-now')}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
+                    >
+                      Apply Now
+                    </button>
                   </li>
                   <li>
-                    <a href="#mission" className="hover:text-[#E2B75B] transition-colors">
-                      Mission
-                    </a>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('looking-for-employer', null)}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
+                    >
+                      Looking for Employer
+                    </button>
                   </li>
                   <li>
-                    <a href="#vision" className="hover:text-[#E2B75B] transition-colors">
-                      Vision
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#goals" className="hover:text-[#E2B75B] transition-colors">
-                      Goals
-                    </a>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('sign-up', null)}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
+                    >
+                      Sign Up
+                    </button>
                   </li>
                 </ul>
               </div>
@@ -112,27 +121,31 @@ export function Footer({ onSelectNewsCategory }: FooterProps) {
                 <div className="text-xs font-semibold text-white">Services</div>
                 <ul className="space-y-2">
                   <li>
-                    <a
-                      href="#human-resource-consultancy"
-                      className="hover:text-[#E2B75B] transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('services', 'hr-consultancy')}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
                     >
-                      Human Resource &amp; Consultancy
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#hr-consultancy" className="hover:text-[#E2B75B] transition-colors">
                       HR &amp; Consultancy
-                    </a>
+                    </button>
                   </li>
                   <li>
-                    <a href="#event-management" className="hover:text-[#E2B75B] transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('services', 'event-management')}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
+                    >
                       Event Management
-                    </a>
+                    </button>
                   </li>
                   <li>
-                    <a href="#capabilities" className="hover:text-[#E2B75B] transition-colors">
-                      Capabilities
-                    </a>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('services', 'wedream-youth-schools')}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
+                    >
+                      WeDream Youth &amp; Schools
+                    </button>
                   </li>
                 </ul>
               </div>
@@ -141,40 +154,40 @@ export function Footer({ onSelectNewsCategory }: FooterProps) {
                 <div className="text-xs font-semibold text-white">News &amp; Events</div>
                 <ul className="space-y-2">
                   <li>
-                    <a
-                      href="#news-events"
-                      onClick={() => onSelectNewsCategory?.('current-affairs')}
-                      className="hover:text-[#E2B75B] transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('news-events', 'current-affairs')}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
                     >
                       Current Affairs
-                    </a>
+                    </button>
                   </li>
                   <li>
-                    <a
-                      href="#news-events"
-                      onClick={() => onSelectNewsCategory?.('business-relations')}
-                      className="hover:text-[#E2B75B] transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('news-events', 'business-relations')}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
                     >
                       Business Relations
-                    </a>
+                    </button>
                   </li>
                   <li>
-                    <a
-                      href="#news-events"
-                      onClick={() => onSelectNewsCategory?.('conference')}
-                      className="hover:text-[#E2B75B] transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('news-events', 'conference')}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
                     >
                       Conference
-                    </a>
+                    </button>
                   </li>
                   <li>
-                    <a
-                      href="#news-events"
-                      onClick={() => onSelectNewsCategory?.('training')}
-                      className="hover:text-[#E2B75B] transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('news-events', 'training')}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
                     >
                       Training
-                    </a>
+                    </button>
                   </li>
                 </ul>
               </div>
@@ -183,19 +196,22 @@ export function Footer({ onSelectNewsCategory }: FooterProps) {
                 <div className="text-xs font-semibold text-white">Contact Us</div>
                 <ul className="space-y-2">
                   <li>
-                    <a href="#contact-us" className="hover:text-[#E2B75B] transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('contact-us', 'contact-us')}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
+                    >
                       Contact Us
-                    </a>
+                    </button>
                   </li>
                   <li>
-                    <a href="#consultation" className="hover:text-[#E2B75B] transition-colors">
-                      Book Consultation
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#site-map" className="hover:text-[#E2B75B] transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('site-map', 'site-map')}
+                      className="text-left hover:text-[#E2B75B] transition-colors cursor-pointer"
+                    >
                       Site Map
-                    </a>
+                    </button>
                   </li>
                 </ul>
               </div>

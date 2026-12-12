@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
-import { BENCHMARK_METRICS, HERO_SLIDES } from '../data/consultancyData';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+} from 'lucide-react';
+import { HERO_SLIDES } from '../data/consultancyData';
 import { ResilientImage } from './ResilientImage';
 
 interface HeroSectionProps {
   onScheduleClick: () => void;
+  onExploreServices: () => void;
 }
 
-export function HeroSection({ onScheduleClick }: HeroSectionProps) {
+export function HeroSection({
+  onScheduleClick,
+  onExploreServices,
+}: HeroSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -115,12 +125,13 @@ export function HeroSection({ onScheduleClick }: HeroSectionProps) {
                 <ArrowRight className="w-4 h-4 text-[#6B1D2F]" />
               </button>
 
-              <a
-                href="#capabilities"
-                className="inline-flex items-center py-2.5 text-sm font-medium text-white hover:text-[#E2B75B] border-b border-[#E2B75B]/70 hover:border-[#E2B75B] transition-colors duration-150 whitespace-nowrap shrink-0"
+              <button
+                type="button"
+                onClick={onExploreServices}
+                className="inline-flex items-center py-2.5 text-sm font-medium text-white hover:text-[#E2B75B] border-b border-[#E2B75B]/70 hover:border-[#E2B75B] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Explore Practice Areas
-              </a>
+                Explore Services
+              </button>
             </div>
           </div>
 
@@ -183,22 +194,78 @@ export function HeroSection({ onScheduleClick }: HeroSectionProps) {
         </div>
       </div>
 
-      {/* Crisp White 4-Column Benchmark Strip below the Merged Hero Carousel */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {BENCHMARK_METRICS.map((item, idx) => (
-            <div key={item.label} className="space-y-1.5">
-              <div
-                className={`font-mono text-2xl sm:text-3xl font-medium tracking-tight tabular-nums ${
-                  idx % 2 === 0 ? 'text-[#10254D]' : 'text-[#6B1D2F]'
-                }`}
-              >
-                {item.value}
+      {/* A Message from the CEO & Founder */}
+      <div className="bg-white py-16 lg:py-24 border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+              <div>
+                <p className="text-sm font-medium text-[#6B1D2F] mb-2">Leadership Note</p>
+                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#10254D] text-balance">
+                  A Message from the CEO &amp; Founder
+                </h2>
               </div>
-              <div className="text-sm font-semibold text-slate-900">{item.label}</div>
-              <p className="text-xs text-slate-500 leading-relaxed">{item.detail}</p>
+
+              <div className="w-12 h-0.5 bg-[#E2B75B]" aria-hidden="true" />
+
+              <div className="bg-[#F8F9FB] border border-slate-200 rounded-lg p-5 space-y-3">
+                <p className="text-sm font-semibold text-[#10254D] leading-relaxed">
+                  &ldquo;Together, let&apos;s turn opportunities into achievements.&rdquo;
+                </p>
+                <div className="pt-3 border-t border-slate-200 text-xs">
+                  <div className="font-semibold text-[#6B1D2F]">CEO &amp; Founder</div>
+                  <div className="text-slate-600 mt-0.5">WeDream Consultancy</div>
+                </div>
+              </div>
             </div>
-          ))}
+
+            <div className="lg:col-span-8 border-l-2 border-[#6B1D2F] pl-6 sm:pl-8 space-y-5 text-base text-slate-700 leading-relaxed">
+              <p className="text-lg font-medium text-[#10254D] leading-relaxed">
+                At WeDream Consultancy, we believe that people, opportunities, and meaningful
+                connections are the driving forces of sustainable development.
+              </p>
+
+              <p>
+                We established WeDream with a vision to respond to emerging needs in our society by
+                bridging gaps between employers and qualified talent, young people and
+                opportunities, and institutions and meaningful partnerships.
+              </p>
+
+              <p>
+                Today, organizations increasingly need reliable human resource solutions,
+                professional recruitment services, and organizational development support. At the
+                same time, young people need access to scholarships, practical skills, career
+                guidance, and opportunities to realize their potential. There is also a growing
+                demand for well-organized events that bring people, ideas, and institutions
+                together.
+              </p>
+
+              <p>
+                These needs define our purpose and shape our core services: HR Recruitment and
+                Consultancy, Youth Skills Development and Opportunities, and Event Organization and
+                Management.
+              </p>
+
+              <p>
+                Our ambition is to grow beyond a conventional service provider and become a trusted
+                hub for talent, opportunity, learning, and meaningful engagement.
+              </p>
+
+              <p>
+                At WeDream, we don&apos;t just provide services; we build connections, unlock
+                potential, and create opportunities for a better future.
+              </p>
+
+              <p className="font-semibold text-[#10254D] pt-1">
+                Together, let&apos;s turn opportunities into achievements.
+              </p>
+
+              <div className="pt-4 border-t border-slate-200">
+                <div className="text-sm font-semibold text-[#10254D]">CEO &amp; Founder</div>
+                <div className="text-sm font-medium text-[#6B1D2F]">WeDream Consultancy</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

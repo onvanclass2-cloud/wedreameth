@@ -1,11 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
-import {
-  DiagnosticSnapshot,
-  MANAGING_PARTNERS,
-  PRACTICE_AREAS,
-} from '../data/consultancyData';
-import { ResilientImage } from './ResilientImage';
+import { DiagnosticSnapshot, PRACTICE_AREAS } from '../data/consultancyData';
 
 interface LeadershipAndBookingSectionProps {
   selectedPracticeId: string;
@@ -120,88 +115,68 @@ export function LeadershipAndBookingSection({
     PRACTICE_AREAS.find((p) => p.id === form.mandateFocus)?.title ?? PRACTICE_AREAS[0].title;
 
   return (
-    <section id="leadership" className="bg-[#F8F9FB] py-16 lg:py-24">
+    <section id="contact-us" className="bg-[#F8F9FB] py-16 lg:py-24 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left column: Managing Partners */}
-          <div className="lg:col-span-6 space-y-8">
+          {/* Left column: Direct Contact Details */}
+          <div className="lg:col-span-5 space-y-6">
             <div>
-              <p className="text-sm font-medium text-[#6B1D2F] mb-2">Advisory Leadership</p>
+              <p className="text-sm font-medium text-[#6B1D2F] mb-2">Contact Us</p>
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#10254D] text-balance">
-                Direct partner stewardship on every retained engagement.
+                Connect with WeDream Consultancy in Addis Ababa.
               </h2>
               <p className="mt-3 text-base text-slate-600 leading-relaxed">
-                Mandates are led directly by senior managing partners from brief definition through
-                180-day executive onboarding—never delegated to junior sourcing desks.
+                Reach our advisory desk directly by phone or email, or submit your corporate
+                consultation brief using the intake form.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {MANAGING_PARTNERS.map((partner) => (
-                <article
-                  key={partner.id}
-                  className="bg-white border border-slate-200 rounded-lg overflow-hidden flex flex-col"
-                >
-                  <div className="aspect-[3/4] bg-slate-100 border-b border-slate-200 overflow-hidden">
-                    <ResilientImage
-                      src={partner.image}
-                      alt={partner.imageAlt}
-                      fallbackTitle={partner.name}
-                      className="w-full h-full object-cover object-top"
-                    />
-                  </div>
-                  <div className="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="text-xs text-slate-500 mb-1">
-                        {partner.office} <span aria-hidden="true">·</span>{' '}
-                        <span className="text-[#855A0E] font-medium">{partner.tenure}</span>
-                      </div>
-                      <h3 className="text-lg font-semibold text-[#10254D]">{partner.name}</h3>
-                      <p className="text-xs font-medium text-[#6B1D2F] mt-0.5">{partner.role}</p>
-                      <p className="mt-3 text-sm text-slate-600 leading-relaxed">{partner.bio}</p>
-                    </div>
-                    <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
-                      {partner.focus}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
+            <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
+              <div>
+                <div className="text-xs font-semibold text-[#6B1D2F] mb-1">Office Address</div>
+                <div className="text-base font-semibold text-[#10254D]">
+                  Addis Ababa · Arat Killo
+                </div>
+              </div>
 
-          {/* Right column: Contact Us & Validated Consultation Intake Form */}
-          <div
-            id="consultation"
-            className="lg:col-span-6 scroll-mt-24 bg-white border border-slate-200 rounded-lg p-6 sm:p-8 lg:p-10"
-          >
-            <div id="contact-us" className="scroll-mt-24 pb-6 border-b border-slate-200">
-              <p className="text-sm font-medium text-[#6B1D2F] mb-1">
-                Contact Us · Corporate Mandate Intake
-              </p>
-              <h2 className="text-2xl font-semibold tracking-tight text-[#10254D]">
-                Schedule an executive discovery briefing
-              </h2>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Share your hiring horizon or internal talent optimization priorities. A managing
-                partner responds within one business day with a proposed diagnostic agenda.
-              </p>
-              <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-                <span className="font-medium text-[#10254D]">Addis Ababa · Arat Killo</span>
-                <span aria-hidden="true" className="text-slate-300">|</span>
+              <div className="pt-4 border-t border-slate-100">
+                <div className="text-xs font-semibold text-[#6B1D2F] mb-1">Phone</div>
                 <a
                   href="tel:+251954353624"
-                  className="font-mono tabular-nums text-[#6B1D2F] hover:underline"
+                  className="font-mono text-base font-medium text-[#10254D] hover:text-[#6B1D2F] tabular-nums"
                 >
                   +251954353624
                 </a>
-                <span aria-hidden="true" className="text-slate-300">|</span>
+              </div>
+
+              <div className="pt-4 border-t border-slate-100">
+                <div className="text-xs font-semibold text-[#6B1D2F] mb-1">Email</div>
                 <a
                   href="mailto:info@wedreameth.com"
-                  className="font-mono text-[#10254D] hover:text-[#6B1D2F] hover:underline"
+                  className="font-mono text-base font-medium text-[#10254D] hover:text-[#6B1D2F]"
                 >
                   info@wedreameth.com
                 </a>
               </div>
+            </div>
+          </div>
+
+          {/* Right column: Validated Consultation Intake Form */}
+          <div
+            id="consultation"
+            className="lg:col-span-7 scroll-mt-24 bg-white border border-slate-200 rounded-lg p-6 sm:p-8 lg:p-10"
+          >
+            <div className="pb-6 border-b border-slate-200">
+              <p className="text-sm font-medium text-[#6B1D2F] mb-1">
+                Corporate Mandate Intake
+              </p>
+              <h3 className="text-2xl font-semibold tracking-tight text-[#10254D]">
+                Schedule an executive discovery briefing
+              </h3>
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                Share your hiring horizon, HR advisory goals, or event management needs. A senior
+                advisor responds within one business day.
+              </p>
             </div>
 
             {submittedRef ? (

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, Calendar, ChevronDown, ChevronUp, MapPin } from 'lucide-react';
-import { NewsEventSubmenu } from './Navbar';
+import { NewsEventSubmenu } from '../types/navigation';
 
 export type NewsFilterTab = 'all' | NewsEventSubmenu;
 
@@ -144,6 +144,11 @@ export function NewsAndEventsSection({
 }: NewsAndEventsSectionProps) {
   const [expandedId, setExpandedId] = useState<string | null>('current-affairs-briefing');
 
+  const activeCategoryLabel =
+    activeCategory === 'all'
+      ? null
+      : FILTER_TABS.find((t) => t.id === activeCategory)?.label ?? null;
+
   const visibleItems =
     activeCategory === 'all'
       ? [
@@ -163,9 +168,13 @@ export function NewsAndEventsSection({
         {/* Header & Filter */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl">
-            <p className="text-sm font-medium text-[#6B1D2F] mb-2">News &amp; Events</p>
+            <p className="text-sm font-medium text-[#6B1D2F] mb-2">
+              {activeCategoryLabel ? `News & Events · ${activeCategoryLabel}` : 'News & Events'}
+            </p>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#10254D] text-balance">
-              Current affairs, business relations, conferences, and executive training.
+              {activeCategoryLabel
+                ? `${activeCategoryLabel} briefings and upcoming initiatives.`
+                : 'Current affairs, business relations, conferences, and executive training.'}
             </h2>
             <p className="mt-3 text-base text-slate-600 leading-relaxed">
               Explore upcoming briefings, corporate forums, and capability workshops led from our
@@ -173,31 +182,41 @@ export function NewsAndEventsSection({
             </p>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Filter news and events"
-            className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F8F9FB] border border-slate-200 rounded-lg self-start lg:self-auto shrink-0"
-          >
-            {FILTER_TABS.map((tab) => {
-              const isActive = activeCategory === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => onSelectCategory(tab.id)}
-                  className={`px-3 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-                    isActive
-                      ? 'bg-[#6B1D2F] text-white'
-                      : 'text-slate-600 hover:text-[#6B1D2F]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          {activeCategoryLabel ? (
+            <button
+              type="button"
+              onClick={() => onSelectCategory('all')}
+              className="text-sm font-medium text-[#10254D] hover:text-[#6B1D2F] border-b border-[#855A0E] self-start lg:self-auto whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              View All News &amp; Events
+            </button>
+          ) : (
+            <div
+              role="tablist"
+              aria-label="Filter news and events"
+              className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F8F9FB] border border-slate-200 rounded-lg self-start lg:self-auto shrink-0"
+            >
+              {FILTER_TABS.map((tab) => {
+                const isActive = activeCategory === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => onSelectCategory(tab.id)}
+                    className={`px-3 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'bg-[#6B1D2F] text-white'
+                        : 'text-slate-600 hover:text-[#6B1D2F]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Balanced 2-Column Editorial Grid */}

@@ -1,80 +1,90 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Menu, X } from 'lucide-react';
+import {
+  NavView,
+  NewsEventSubmenu,
+  ServiceTrack,
+  VolunteeringSubmenu,
+} from '../types/navigation';
 
-export type CoreValuePillar = 'mission' | 'vision' | 'goals';
-export type ServiceTrack = 'human-resource-consultancy' | 'hr-consultancy' | 'event-management';
-export type NewsEventSubmenu = 'current-affairs' | 'business-relations' | 'conference' | 'training';
-
-type SubmenuKey = 'core-values' | 'services' | 'news-events' | 'contact-us';
+type SubmenuKey = 'services' | 'news-events' | 'volunteering-internships' | 'contact-us';
 
 interface NavbarProps {
-  onBookConsultation: () => void;
-  onSelectCorePillar: (pillar: CoreValuePillar) => void;
-  onSelectServiceTrack: (track: ServiceTrack) => void;
-  onSelectNewsCategory: (category: NewsEventSubmenu) => void;
+  activeView: NavView;
+  activeSubmenuId: string | null;
+  onNavigate: (view: NavView, submenuId?: string | null) => void;
 }
 
 interface SubmenuItem {
   id: string;
-  href: string;
+  view: NavView;
   label: string;
 }
 
 const NAV_LINKS: {
+  view: NavView;
   href: string;
   label: string;
   submenuKey?: SubmenuKey;
+  isButton?: boolean;
 }[] = [
-  { href: '#top', label: 'Home' },
-  { href: '#about-us', label: 'About Us' },
-  { href: '#core-values', label: 'Core Values', submenuKey: 'core-values' },
-  { href: '#services', label: 'Services', submenuKey: 'services' },
-  { href: '#capabilities', label: 'Capabilities' },
-  { href: '#leadership', label: 'Leadership' },
-  { href: '#news-events', label: 'News & Events', submenuKey: 'news-events' },
-  { href: '#contact-us', label: 'Contact Us', submenuKey: 'contact-us' },
-];
-
-const CORE_VALUE_SUBMENU: { id: CoreValuePillar; href: string; label: string }[] = [
-  { id: 'mission', href: '#mission', label: 'Mission' },
-  { id: 'vision', href: '#vision', label: 'Vision' },
-  { id: 'goals', href: '#goals', label: 'Goals' },
-];
-
-const SERVICES_SUBMENU: { id: ServiceTrack; href: string; label: string }[] = [
+  { view: 'home', href: '#top', label: 'Home' },
+  { view: 'about-us', href: '#about-us', label: 'About Us' },
+  { view: 'services', href: '#services', label: 'Services', submenuKey: 'services' },
+  { view: 'news-events', href: '#news-events', label: 'News & Events', submenuKey: 'news-events' },
   {
-    id: 'human-resource-consultancy',
-    href: '#human-resource-consultancy',
-    label: 'Human Resource & Consultancy',
+    view: 'volunteering-internships',
+    href: '#volunteering-internships',
+    label: 'Volunteering & Internships',
+    submenuKey: 'volunteering-internships',
   },
   {
+    view: 'looking-for-employer',
+    href: '#looking-for-employer',
+    label: 'Looking for Employer',
+  },
+  { view: 'contact-us', href: '#contact-us', label: 'Contact Us', submenuKey: 'contact-us' },
+  { view: 'sign-up', href: '#sign-up', label: 'Sign Up', isButton: true },
+];
+
+const SERVICES_SUBMENU: { id: ServiceTrack; view: NavView; label: string }[] = [
+  {
     id: 'hr-consultancy',
-    href: '#hr-consultancy',
+    view: 'services',
     label: 'HR & Consultancy',
   },
   {
     id: 'event-management',
-    href: '#event-management',
+    view: 'services',
     label: 'Event Management',
+  },
+  {
+    id: 'wedream-youth-schools',
+    view: 'services',
+    label: 'WeDream Youth & Schools',
   },
 ];
 
-const NEWS_EVENTS_SUBMENU: { id: NewsEventSubmenu; href: string; label: string }[] = [
-  { id: 'current-affairs', href: '#news-events', label: 'Current Affairs' },
-  { id: 'business-relations', href: '#news-events', label: 'Business Relations' },
-  { id: 'conference', href: '#news-events', label: 'Conference' },
-  { id: 'training', href: '#news-events', label: 'Training' },
+const NEWS_EVENTS_SUBMENU: { id: NewsEventSubmenu; view: NavView; label: string }[] = [
+  { id: 'current-affairs', view: 'news-events', label: 'Current Affairs' },
+  { id: 'business-relations', view: 'news-events', label: 'Business Relations' },
+  { id: 'conference', view: 'news-events', label: 'Conference' },
+  { id: 'training', view: 'news-events', label: 'Training' },
+];
+
+const VOLUNTEERING_SUBMENU: { id: VolunteeringSubmenu; view: NavView; label: string }[] = [
+  { id: 'apply-now', view: 'volunteering-internships', label: 'Apply Now' },
 ];
 
 const CONTACT_SUBMENU: SubmenuItem[] = [
-  { id: 'contact-us', href: '#contact-us', label: 'Contact Us' },
-  { id: 'site-map', href: '#site-map', label: 'Site Map' },
+  { id: 'contact-us', view: 'contact-us', label: 'Contact Us' },
+  { id: 'site-map', view: 'site-map', label: 'Site Map' },
 ];
 
 const SUBMENUS: Record<SubmenuKey, SubmenuItem[]> = {
-  'core-values': CORE_VALUE_SUBMENU,
   services: SERVICES_SUBMENU,
   'news-events': NEWS_EVENTS_SUBMENU,
+  'volunteering-internships': VOLUNTEERING_SUBMENU,
   'contact-us': CONTACT_SUBMENU,
 };
 
@@ -156,17 +166,16 @@ const SOCIAL_LINKS = [
 ];
 
 export function Navbar({
-  onBookConsultation,
-  onSelectCorePillar,
-  onSelectServiceTrack,
-  onSelectNewsCategory,
+  activeView,
+  activeSubmenuId,
+  onNavigate,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDesktopMenu, setOpenDesktopMenu] = useState<SubmenuKey | null>(null);
   const [openMobileMenus, setOpenMobileMenus] = useState<Record<SubmenuKey, boolean>>({
-    'core-values': true,
     services: true,
     'news-events': true,
+    'volunteering-internships': true,
     'contact-us': true,
   });
   const navRef = useRef<HTMLElement>(null);
@@ -190,35 +199,21 @@ export function Navbar({
     };
   }, []);
 
-  const handleMobileNav = (href: string) => {
-    setMobileOpen(false);
-    const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
+  const isNavItemActive = (view: NavView) => {
+    if (view === 'contact-us' && activeView === 'site-map') return true;
+    return activeView === view;
   };
 
-  const handleSubmenuSelect = (
-    submenuKey: SubmenuKey,
-    itemId: string,
-    href: string,
-    isMobile = false
-  ) => {
+  const handleTopSelect = (view: NavView, isMobile = false) => {
     setOpenDesktopMenu(null);
     if (isMobile) setMobileOpen(false);
+    onNavigate(view, null);
+  };
 
-    if (submenuKey === 'core-values') {
-      onSelectCorePillar(itemId as CoreValuePillar);
-    } else if (submenuKey === 'services') {
-      onSelectServiceTrack(itemId as ServiceTrack);
-    } else if (submenuKey === 'news-events') {
-      onSelectNewsCategory(itemId as NewsEventSubmenu);
-    }
-
-    const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
+  const handleSubmenuSelect = (item: SubmenuItem, isMobile = false) => {
+    setOpenDesktopMenu(null);
+    if (isMobile) setMobileOpen(false);
+    onNavigate(item.view, item.id);
   };
 
   const toggleMobileSubmenu = (key: SubmenuKey) => {
@@ -278,30 +273,37 @@ export function Navbar({
 
       {/* Main Sticky Navigation Header */}
       <header className="sticky top-0 z-40 bg-[linear-gradient(90deg,#10254D_0%,#10254D_65%,#5B1626_65%,#5B1626_100%)] border-b border-[#0A1833]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 xl:gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-6 xl:px-8 h-16 flex items-center justify-between gap-3 xl:gap-5">
           {/* Zone 1: Single text element wordmark */}
           <a
             href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              handleTopSelect('home');
+            }}
             className="text-base xl:text-lg font-bold tracking-tight whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E2B75B] rounded-sm"
           >
             <span className="text-white">We</span>
-            <span className="text-[#E2B75B]">Dream Consultancy</span>
+            <span className="text-[#E2B75B]">Dream</span>{' '}
+            <span className="text-white">Consultancy</span>
           </a>
 
           {/* Zone 2: Concise single-line navigation links */}
           <nav
             ref={navRef}
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-2 xl:gap-4 2xl:gap-5 text-xs xl:text-sm font-medium text-white/90"
+            className="hidden lg:flex items-center gap-2 xl:gap-3 2xl:gap-4 text-xs xl:text-[13px] 2xl:text-sm font-medium text-white/90"
           >
             {NAV_LINKS.map((link) => {
+              const isLinkActive = isNavItemActive(link.view);
+
               if (link.submenuKey) {
                 const submenuKey = link.submenuKey;
                 const items = SUBMENUS[submenuKey];
                 const isOpen = openDesktopMenu === submenuKey;
                 return (
                   <div
-                    key={link.href}
+                    key={link.view}
                     onMouseEnter={() => setOpenDesktopMenu(submenuKey)}
                     onMouseLeave={() =>
                       setOpenDesktopMenu((prev) => (prev === submenuKey ? null : prev))
@@ -310,8 +312,16 @@ export function Navbar({
                   >
                     <a
                       href={link.href}
-                      onClick={() => setOpenDesktopMenu(null)}
-                      className="py-1 border-b border-transparent hover:border-[#E2B75B] hover:text-[#E2B75B] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E2B75B]"
+                      aria-current={isLinkActive ? 'page' : undefined}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleTopSelect(link.view);
+                      }}
+                      className={`py-1 border-b transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E2B75B] ${
+                        isLinkActive
+                          ? 'text-[#E2B75B] border-[#E2B75B]'
+                          : 'border-transparent hover:border-[#E2B75B] hover:text-[#E2B75B]'
+                      }`}
                     >
                       {link.label}
                     </a>
@@ -323,7 +333,9 @@ export function Navbar({
                       onClick={() =>
                         setOpenDesktopMenu((prev) => (prev === submenuKey ? null : submenuKey))
                       }
-                      className="ml-1 p-1 text-white/80 hover:text-[#E2B75B] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E2B75B] rounded-xs"
+                      className={`ml-1 p-1 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E2B75B] rounded-xs ${
+                        isLinkActive ? 'text-[#E2B75B]' : 'text-white/80 hover:text-[#E2B75B]'
+                      }`}
                     >
                       <ChevronDown
                         className={`w-3.5 h-3.5 transition-transform duration-150 ${
@@ -341,20 +353,27 @@ export function Navbar({
                         }`}
                       >
                         <div className="min-w-48 bg-[#10254D] border border-white/15 rounded-md shadow-lg py-1.5">
-                          {items.map((sub) => (
-                            <a
-                              key={sub.id}
-                              role="menuitem"
-                              href={sub.href}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                handleSubmenuSelect(submenuKey, sub.id, sub.href);
-                              }}
-                              className="block px-4 py-2 text-sm text-white/90 hover:text-[#E2B75B] hover:bg-[#5B1626] transition-colors whitespace-nowrap"
-                            >
-                              {sub.label}
-                            </a>
-                          ))}
+                          {items.map((sub) => {
+                            const isSubActive = activeSubmenuId === sub.id;
+                            return (
+                              <a
+                                key={sub.id}
+                                role="menuitem"
+                                href={`#${sub.id}`}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  handleSubmenuSelect(sub);
+                                }}
+                                className={`block px-4 py-2 text-sm transition-colors whitespace-nowrap ${
+                                  isSubActive
+                                    ? 'text-[#E2B75B] bg-[#5B1626] font-semibold'
+                                    : 'text-white/90 hover:text-[#E2B75B] hover:bg-[#5B1626]'
+                                }`}
+                              >
+                                {sub.label}
+                              </a>
+                            );
+                          })}
                         </div>
                       </div>
                     )}
@@ -362,11 +381,38 @@ export function Navbar({
                 );
               }
 
+              if (link.isButton) {
+                return (
+                  <button
+                    key={link.view}
+                    type="button"
+                    aria-current={isLinkActive ? 'page' : undefined}
+                    onClick={() => handleTopSelect(link.view)}
+                    className={`px-3 py-1.5 rounded-md border text-xs xl:text-sm font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E2B75B] ${
+                      isLinkActive
+                        ? 'bg-[#E2B75B] text-[#10254D] border-[#E2B75B]'
+                        : 'bg-white/10 text-white border-[#E2B75B]/70 hover:bg-[#E2B75B] hover:text-[#10254D] hover:border-[#E2B75B]'
+                    }`}
+                  >
+                    {link.label}
+                  </button>
+                );
+              }
+
               return (
                 <a
-                  key={link.href}
+                  key={link.view}
                   href={link.href}
-                  className="py-1 border-b border-transparent hover:border-[#E2B75B] hover:text-[#E2B75B] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E2B75B]"
+                  aria-current={isLinkActive ? 'page' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleTopSelect(link.view);
+                  }}
+                  className={`py-1 border-b transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E2B75B] ${
+                    isLinkActive
+                      ? 'text-[#E2B75B] border-[#E2B75B]'
+                      : 'border-transparent hover:border-[#E2B75B] hover:text-[#E2B75B]'
+                  }`}
                 >
                   {link.label}
                 </a>
@@ -374,22 +420,14 @@ export function Navbar({
             })}
           </nav>
 
-          {/* Zone 3: 1 primary action */}
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={onBookConsultation}
-              className="hidden lg:inline-flex items-center justify-center px-3 xl:px-4 py-2 xl:py-2.5 text-xs xl:text-sm font-semibold text-[#10254D] bg-white hover:bg-[#F8F9FB] active:bg-slate-100 rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E2B75B]"
-            >
-              Book Consultation
-            </button>
-
+          {/* Mobile menu toggle */}
+          <div className="lg:hidden flex items-center shrink-0">
             <button
               type="button"
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="lg:hidden inline-flex items-center justify-center w-11 h-11 text-white hover:text-[#E2B75B] rounded-md hover:bg-[#5B1626] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center w-11 h-11 text-white hover:text-[#E2B75B] rounded-md hover:bg-[#5B1626] transition-colors cursor-pointer"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -399,17 +437,23 @@ export function Navbar({
         {mobileOpen && (
           <div className="lg:hidden bg-[linear-gradient(180deg,#10254D_0%,#10254D_65%,#5B1626_65%,#5B1626_100%)] border-b border-[#0A1833] px-4 py-4 space-y-1">
             {NAV_LINKS.map((link) => {
+              const isLinkActive = isNavItemActive(link.view);
+
               if (link.submenuKey) {
                 const submenuKey = link.submenuKey;
                 const items = SUBMENUS[submenuKey];
                 const isMobileSubOpen = openMobileMenus[submenuKey];
                 return (
-                  <div key={link.href} className="space-y-1">
+                  <div key={link.view} className="space-y-1">
                     <div className="flex items-center justify-between">
                       <button
                         type="button"
-                        onClick={() => handleMobileNav(link.href)}
-                        className="flex-1 text-left px-3 py-2.5 text-sm font-medium text-white/90 hover:text-[#E2B75B] hover:bg-[#5B1626] rounded-md transition-colors cursor-pointer"
+                        onClick={() => handleTopSelect(link.view, true)}
+                        className={`flex-1 text-left px-3 py-2.5 text-sm font-medium rounded-md transition-colors cursor-pointer ${
+                          isLinkActive
+                            ? 'text-[#E2B75B] bg-[#5B1626]/70 font-semibold'
+                            : 'text-white/90 hover:text-[#E2B75B] hover:bg-[#5B1626]'
+                        }`}
                       >
                         {link.label}
                       </button>
@@ -418,7 +462,9 @@ export function Navbar({
                         aria-expanded={isMobileSubOpen}
                         aria-label={`Toggle ${link.label} submenu`}
                         onClick={() => toggleMobileSubmenu(submenuKey)}
-                        className="p-2.5 text-white/80 hover:text-[#E2B75B] rounded-md cursor-pointer"
+                        className={`p-2.5 rounded-md cursor-pointer ${
+                          isLinkActive ? 'text-[#E2B75B]' : 'text-white/80 hover:text-[#E2B75B]'
+                        }`}
                       >
                         <ChevronDown
                           className={`w-4 h-4 transition-transform duration-150 ${
@@ -429,47 +475,61 @@ export function Navbar({
                     </div>
                     {isMobileSubOpen && (
                       <div className="pl-5 space-y-1 border-l border-white/15 ml-3">
-                        {items.map((sub) => (
-                          <button
-                            key={sub.id}
-                            type="button"
-                            onClick={() =>
-                              handleSubmenuSelect(submenuKey, sub.id, sub.href, true)
-                            }
-                            className="block w-full text-left px-3 py-2 text-xs font-medium text-[#E2B75B] hover:text-white hover:bg-[#5B1626] rounded-md transition-colors cursor-pointer"
-                          >
-                            {sub.label}
-                          </button>
-                        ))}
+                        {items.map((sub) => {
+                          const isSubActive = activeSubmenuId === sub.id;
+                          return (
+                            <button
+                              key={sub.id}
+                              type="button"
+                              onClick={() => handleSubmenuSelect(sub, true)}
+                              className={`block w-full text-left px-3 py-2 text-xs rounded-md transition-colors cursor-pointer ${
+                                isSubActive
+                                  ? 'text-[#E2B75B] bg-[#5B1626] font-semibold'
+                                  : 'font-medium text-white/80 hover:text-[#E2B75B] hover:bg-[#5B1626]'
+                              }`}
+                            >
+                              {sub.label}
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
                 );
               }
 
+              if (link.isButton) {
+                return (
+                  <button
+                    key={link.view}
+                    type="button"
+                    onClick={() => handleTopSelect(link.view, true)}
+                    className={`block w-full text-center px-3 py-2.5 text-sm font-semibold rounded-md border transition-colors cursor-pointer ${
+                      isLinkActive
+                        ? 'bg-[#E2B75B] text-[#10254D] border-[#E2B75B]'
+                        : 'bg-white/10 text-white border-[#E2B75B]/70 hover:bg-[#E2B75B] hover:text-[#10254D]'
+                    }`}
+                  >
+                    {link.label}
+                  </button>
+                );
+              }
+
               return (
                 <button
-                  key={link.href}
+                  key={link.view}
                   type="button"
-                  onClick={() => handleMobileNav(link.href)}
-                  className="block w-full text-left px-3 py-2.5 text-sm font-medium text-white/90 hover:text-[#E2B75B] hover:bg-[#5B1626] rounded-md transition-colors cursor-pointer"
+                  onClick={() => handleTopSelect(link.view, true)}
+                  className={`block w-full text-left px-3 py-2.5 text-sm font-medium rounded-md transition-colors cursor-pointer ${
+                    isLinkActive
+                      ? 'text-[#E2B75B] bg-[#5B1626]/70 font-semibold'
+                      : 'text-white/90 hover:text-[#E2B75B] hover:bg-[#5B1626]'
+                  }`}
                 >
                   {link.label}
                 </button>
               );
             })}
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onBookConsultation();
-                }}
-                className="w-full px-4 py-2.5 text-sm font-semibold text-[#10254D] bg-white hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
-              >
-                Book Consultation
-              </button>
-            </div>
           </div>
         )}
       </header>

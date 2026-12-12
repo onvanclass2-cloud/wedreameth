@@ -1,18 +1,10 @@
-import { useState } from 'react';
-import { ArrowUpRight, ChevronDown, ChevronUp } from 'lucide-react';
-import {
-  PRACTICE_AREAS,
-  PracticeArea,
-  PracticeCategory,
-} from '../data/consultancyData';
-import { ResilientImage } from './ResilientImage';
-import { ServiceTrack } from './Navbar';
+import { ArrowUpRight } from 'lucide-react';
+import { ServiceTrack } from '../types/navigation';
 
 interface CapabilitiesSectionProps {
-  selectedPracticeId: string;
-  onSelectPracticeForBooking: (practice: PracticeArea) => void;
-  activeServiceTrack: ServiceTrack;
-  onSelectServiceTrack: (track: ServiceTrack) => void;
+  activeServiceTrack: ServiceTrack | 'all';
+  onSelectServiceTrack: (track: ServiceTrack | 'all') => void;
+  onRequestConsultation: () => void;
 }
 
 const SERVICE_TRACKS: {
@@ -24,108 +16,83 @@ const SERVICE_TRACKS: {
   metric: string;
 }[] = [
   {
-    id: 'human-resource-consultancy',
-    index: '01.',
-    label: 'Human Resource & Consultancy',
-    headline: 'Executive search, organizational design, and enterprise workforce strategy.',
-    body: 'Board-level talent advisory covering retained C-suite and senior leadership recruitment, succession architecture, and multi-year workforce capability planning.',
-    metric: '42-day median executive placement cycle',
-  },
-  {
     id: 'hr-consultancy',
-    index: '02.',
+    index: '01.',
     label: 'HR & Consultancy',
-    headline: 'HR systems, policy governance, compensation calibration, and retention.',
-    body: 'Practical human resources advisory spanning grading matrices, compensation benchmarking, performance review frameworks, labor compliance, and internal mobility.',
-    metric: '94.2% 24-month cohort retention',
+    headline: 'End-to-End Talent Acquisition & HR Solutions',
+    body: 'We streamline your hiring process from start to finish. Our team handles job postings, CV collection, structured screening, shortlisting, real-time applicant verification, and preliminary interviews—delivering top-tier candidates ready for final employer interviews within 5 to 7 days.',
+    metric: 'Fast 5–7 Day Turnaround • Rigorous Screening • Real-Time Applicant Tracking',
   },
   {
     id: 'event-management',
-    index: '03.',
+    index: '02.',
     label: 'Event Management',
-    headline: 'Corporate summits, leadership retreats, and institutional forums.',
-    body: 'End-to-end planning and executive production for corporate conferences, board offsites, talent workshops, stakeholder briefings, and industry conventions in Addis Ababa.',
-    metric: 'Full-cycle venue, program & delegate delivery',
+    headline: 'High-Standard Local & International Events',
+    body: 'Backed by a strong institutional network and deep stakeholder collaborations across Ethiopia, we plan and execute high-level conferences, forums, and corporate gatherings that meet international standards.',
+    metric: 'End-to-End Execution • Strong Stakeholder Network • Local & International Standards',
+  },
+  {
+    id: 'wedream-youth-schools',
+    index: '03.',
+    label: 'WeDream Youth & Schools',
+    headline: 'Holistic Youth Empowerment & Global Exposure',
+    body: 'Preparing the next generation of leaders through dynamic co-curricular programs. We support Model United Nations (MUN) clubs, deliver interactive online training, and organize local and international educational excursions to historical landmarks, diplomatic hubs, and business centers.',
+    metric: 'Model UN Support • Soft-Skills & Online Training • Educational & International Visits',
   },
 ];
 
-const FILTER_TABS: { id: PracticeCategory; label: string }[] = [
-  { id: 'all', label: 'All Practices' },
-  { id: 'hiring', label: 'Executive Hiring' },
-  { id: 'optimization', label: 'Internal Optimization' },
-];
-
 export function CapabilitiesSection({
-  selectedPracticeId,
-  onSelectPracticeForBooking,
   activeServiceTrack,
   onSelectServiceTrack,
+  onRequestConsultation,
 }: CapabilitiesSectionProps) {
-  const [activeFilter, setActiveFilter] = useState<PracticeCategory>('all');
-  const [expandedId, setExpandedId] = useState<string | null>('executive-search');
+  const visibleTracks =
+    activeServiceTrack === 'all'
+      ? SERVICE_TRACKS
+      : SERVICE_TRACKS.filter((track) => track.id === activeServiceTrack);
 
-  const visiblePractices =
-    activeFilter === 'all'
-      ? PRACTICE_AREAS
-      : PRACTICE_AREAS.filter((item) => item.category === activeFilter);
-
-  const toggleExpand = (id: string) => {
-    setExpandedId((prev) => (prev === id ? null : id));
-  };
+  const activeSingleTrack = visibleTracks.length === 1 ? visibleTracks[0] : null;
 
   return (
     <section id="services" className="scroll-mt-16 bg-[#F8F9FB] py-16 lg:py-24 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header + Interactive Segmented Filter */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div className="max-w-2xl">
-            <p className="text-sm font-medium text-[#6B1D2F] mb-2">Services &amp; Capabilities</p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#10254D] text-balance">
-              Integrated recruitment, HR advisory, and corporate event delivery.
-            </h2>
-            <p className="mt-3 text-base text-slate-600 leading-relaxed">
-              External hiring fails when internal progression and compensation structures leak
-              experienced talent. Every engagement bridges acquisition, HR governance, and leadership alignment.
+            <p className="text-sm font-medium text-[#6B1D2F] mb-2">
+              {activeSingleTrack ? `Services · ${activeSingleTrack.label}` : 'Services'}
             </p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#10254D] text-balance">
+              {activeSingleTrack
+                ? activeSingleTrack.headline
+                : 'Advisory, HR governance, and corporate event management.'}
+            </h2>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Filter practice areas"
-            className="inline-flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-lg self-start md:self-auto shrink-0"
-          >
-            {FILTER_TABS.map((tab) => {
-              const isActive = activeFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveFilter(tab.id)}
-                  className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-                    isActive
-                      ? 'bg-[#6B1D2F] text-white'
-                      : 'text-slate-600 hover:text-[#6B1D2F]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          {activeSingleTrack && (
+            <button
+              type="button"
+              onClick={() => onSelectServiceTrack('all')}
+              className="text-sm font-medium text-[#10254D] hover:text-[#6B1D2F] border-b border-[#855A0E] self-start sm:self-auto whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              View All Services
+            </button>
+          )}
         </div>
 
-        {/* Service Lines: Human Resource & Consultancy, HR & Consultancy, Event Management */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          {SERVICE_TRACKS.map((track) => {
+        {/* Service Lines: HR & Consultancy, Event Management, and WeDream Youth & Schools */}
+        <div
+          className={`grid gap-6 ${
+            visibleTracks.length === 1 ? 'grid-cols-1 max-w-3xl' : 'grid-cols-1 md:grid-cols-3'
+          }`}
+        >
+          {visibleTracks.map((track) => {
             const isSelected = activeServiceTrack === track.id;
             return (
               <article
                 key={track.id}
                 id={track.id}
                 onClick={() => onSelectServiceTrack(track.id)}
-                className={`scroll-mt-24 rounded-lg border p-6 sm:p-7 flex flex-col justify-between transition-colors duration-150 cursor-pointer ${
+                className={`scroll-mt-24 rounded-lg border p-6 sm:p-8 flex flex-col justify-between transition-colors duration-150 cursor-pointer ${
                   isSelected
                     ? 'bg-[#10254D] border-[#10254D] text-white'
                     : 'bg-white border-slate-200 text-slate-900 hover:border-[#6B1D2F]'
@@ -158,7 +125,7 @@ export function CapabilitiesSection({
                   </h3>
 
                   <p
-                    className={`mt-3 text-sm leading-relaxed ${
+                    className={`mt-3 text-sm sm:text-base leading-relaxed ${
                       isSelected ? 'text-slate-200' : 'text-slate-600'
                     }`}
                   >
@@ -167,136 +134,33 @@ export function CapabilitiesSection({
                 </div>
 
                 <div
-                  className={`mt-5 pt-4 border-t font-mono text-xs tabular-nums ${
-                    isSelected
-                      ? 'border-white/15 text-[#E2B75B]'
-                      : 'border-slate-200 text-[#10254D]'
+                  className={`mt-5 pt-4 border-t flex flex-wrap items-center justify-between gap-3 ${
+                    isSelected ? 'border-white/15' : 'border-slate-200'
                   }`}
                 >
-                  {track.metric}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        {/* Asymmetric Bento Grid */}
-        <div id="capabilities" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {visiblePractices.map((practice) => {
-            const isExpanded = expandedId === practice.id;
-            const isSelected = selectedPracticeId === practice.id;
-            const colSpanClass =
-              activeFilter === 'all' && practice.featuredSpan ? 'lg:col-span-2' : 'lg:col-span-1';
-
-            return (
-              <article
-                key={practice.id}
-                className={`${colSpanClass} bg-white border rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-150 ${
-                  isSelected ? 'border-[#6B1D2F]' : 'border-slate-200'
-                }`}
-              >
-                <div
-                  className={`grid grid-cols-1 ${
-                    practice.image && activeFilter === 'all' && practice.featuredSpan
-                      ? 'md:grid-cols-12'
-                      : ''
-                  } flex-1`}
-                >
-                  {practice.image && (
-                    <div
-                      className={`${
-                        activeFilter === 'all' && practice.featuredSpan
-                          ? 'md:col-span-5 md:border-r md:border-b-0 border-b'
-                          : 'border-b aspect-[4/3]'
-                      } border-slate-200 bg-slate-100 overflow-hidden`}
-                    >
-                      <ResilientImage
-                        src={practice.image}
-                        alt={practice.imageAlt || practice.title}
-                        fallbackTitle={practice.title}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  )}
-
-                  <div
-                    className={`${
-                      practice.image && activeFilter === 'all' && practice.featuredSpan
-                        ? 'md:col-span-7'
-                        : ''
-                    } p-6 sm:p-8 flex flex-col justify-between`}
+                  <span
+                    className={`font-mono text-xs tabular-nums ${
+                      isSelected ? 'text-[#E2B75B]' : 'text-[#10254D]'
+                    }`}
                   >
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
-                        <span className="font-medium text-[#6B1D2F]">{practice.categoryLabel}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{practice.timeline}</span>
-                      </div>
+                    {track.metric}
+                  </span>
 
-                      <h3 className="text-xl font-semibold tracking-tight text-[#10254D] leading-snug">
-                        <span className="font-mono text-[#855A0E] mr-1.5">{practice.number}</span>
-                        {practice.title}
-                      </h3>
-
-                      <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-                        {practice.summary}
-                      </p>
-
-                      <div className="mt-4 pt-4 border-t border-slate-100">
-                        <span className="text-xs text-slate-500 block">Benchmark Outcome</span>
-                        <span className="font-mono text-sm font-medium text-[#10254D] tabular-nums">
-                          {practice.outcomeMetric}
-                        </span>
-                      </div>
-
-                      {isExpanded && (
-                        <div className="mt-5 pt-4 border-t border-slate-100">
-                          <div className="text-xs font-semibold text-[#10254D] mb-2.5">
-                            Core Engagement Deliverables
-                          </div>
-                          <ul className="space-y-2 text-sm text-slate-600">
-                            {practice.deliverables.map((deliverable) => (
-                              <li key={deliverable} className="flex items-start gap-2.5">
-                                <span
-                                  aria-hidden="true"
-                                  className="mt-2 w-2 h-px bg-[#855A0E] shrink-0"
-                                />
-                                <span>{deliverable}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                      <button
-                        type="button"
-                        onClick={() => toggleExpand(practice.id)}
-                        className="inline-flex items-center gap-1.5 py-2 text-xs sm:text-sm font-medium text-slate-700 hover:text-[#6B1D2F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        <span>{isExpanded ? 'Hide Deliverables' : 'Inspect Deliverables'}</span>
-                        {isExpanded ? (
-                          <ChevronUp className="w-4 h-4" />
-                        ) : (
-                          <ChevronDown className="w-4 h-4" />
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => onSelectPracticeForBooking(practice)}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-                          isSelected
-                            ? 'bg-[#6B1D2F] text-white'
-                            : 'bg-[#F8F9FB] border border-slate-200 text-[#10254D] hover:border-[#6B1D2F] hover:text-[#6B1D2F]'
-                        }`}
-                      >
-                        <span>{isSelected ? 'Selected for Brief' : 'Request Scope Brief'}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRequestConsultation();
+                    }}
+                    className={`inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${
+                      isSelected
+                        ? 'text-white hover:text-[#E2B75B]'
+                        : 'text-[#6B1D2F] hover:text-[#10254D]'
+                    }`}
+                  >
+                    <span>Contact Us</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </article>
             );
